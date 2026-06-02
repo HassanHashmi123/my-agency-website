@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LumaVex Studio — AI Visual Production</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #050508;
+  --bg2: #0c0c14;
+  --bg3: #12121e;
+  --accent: #7c6dfa;
+  --accent2: #c084fc;
+  --accent3: #38bdf8;
+  --text: #f0eeff;
+  --muted: #7a7a9a;
+  --border: rgba(124,109,250,0.15);
+  --card: rgba(18,18,30,0.8);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* CUSTOM CURSOR */
+#cursor{
+  position:fixed;width:12px;height:12px;
+  background:var(--accent);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform .1s,width .3s,height .3s,background .3s;
+  mix-blend-mode:screen;
+}
+#cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(124,109,250,0.5);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:transform .12s ease,width .3s,height .3s,border-color .3s;
+}
+body:hover #cursor{opacity:1;}
+
+/* NOISE OVERLAY */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:1;opacity:.4;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 48px;
+  border-bottom:1px solid transparent;
+  transition:all .4s;
+  backdrop-filter:blur(0px);
+}
+nav.scrolled{
+  background:rgba(5,5,8,0.85);
+  border-bottom-color:var(--border);
+  backdrop-filter:blur(20px);
+}
+.logo{
+  font-family:'Syne',sans-serif;
+  font-weight:800;font-size:22px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:-0.5px;
+}
+.logo span{-webkit-text-fill-color:var(--accent3);}
+.nav-links{display:flex;gap:36px;align-items:center;}
+.nav-links a{
+  color:var(--muted);font-size:14px;text-decoration:none;
+  font-weight:500;letter-spacing:.02em;
+  transition:color .3s;position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-3px;left:0;right:100%;
+  height:1px;background:var(--accent);transition:right .3s;
+}
+.nav-links a:hover{color:var(--text);}
+.nav-links a:hover::after{right:0;}
+.nav-cta{
+  background:var(--accent);color:#fff;
+  padding:10px 22px;border-radius:100px;
+  font-size:14px;font-weight:600;text-decoration:none;
+  transition:all .3s;box-shadow:0 0 24px rgba(124,109,250,0.3);
+}
+.nav-cta:hover{
+  background:var(--accent2);
+  box-shadow:0 0 36px rgba(192,132,252,0.4);
+  transform:translateY(-1px);
+}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  justify-content:center;flex-direction:column;
+  text-align:center;padding:120px 24px 80px;
+  position:relative;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;pointer-events:none;
+}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(80px);opacity:.25;
+  animation:orbFloat 8s ease-in-out infinite;
+}
+.orb1{width:500px;height:500px;background:var(--accent);top:-100px;left:-100px;animation-delay:0s;}
+.orb2{width:400px;height:400px;background:var(--accent2);bottom:-80px;right:-80px;animation-delay:-3s;}
+.orb3{width:300px;height:300px;background:var(--accent3);top:50%;left:60%;animation-delay:-6s;}
+@keyframes orbFloat{
+  0%,100%{transform:translate(0,0) scale(1);}
+  33%{transform:translate(30px,-20px) scale(1.05);}
+  66%{transform:translate(-20px,30px) scale(0.95);}
+}
+
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(124,109,250,0.1);
+  border:1px solid rgba(124,109,250,0.3);
+  padding:8px 18px;border-radius:100px;
+  font-size:13px;color:var(--accent);font-weight:500;
+  margin-bottom:32px;
+  animation:fadeUp .8s ease both;
+}
+.badge-dot{
+  width:6px;height:6px;background:var(--accent);border-radius:50%;
+  animation:pulse 2s ease infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.5);}}
+
+.hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(48px,7vw,96px);
+  font-weight:800;line-height:1.0;
+  letter-spacing:-3px;
+  margin-bottom:28px;
+  animation:fadeUp .8s .2s ease both;
+}
+.hero h1 .line1{display:block;}
+.hero h1 .grad{
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent3) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-size:200% auto;
+  animation:gradShift 4s ease infinite;
+}
+@keyframes gradShift{0%,100%{background-position:0%;}50%{background-position:100%;}}
+
+.hero p{
+  font-size:clamp(16px,2vw,20px);color:var(--muted);
+  max-width:560px;line-height:1.7;font-weight:300;
+  margin-bottom:44px;
+  animation:fadeUp .8s .4s ease both;
+}
+.hero-btns{
+  display:flex;gap:16px;flex-wrap:wrap;justify-content:center;
+  animation:fadeUp .8s .6s ease both;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;padding:16px 36px;border-radius:100px;
+  font-size:16px;font-weight:600;text-decoration:none;
+  box-shadow:0 0 40px rgba(124,109,250,0.35);
+  transition:all .3s;display:flex;align-items:center;gap:8px;
+}
+.btn-primary:hover{
+  transform:translateY(-3px);
+  box-shadow:0 0 60px rgba(124,109,250,0.5);
+}
+.btn-secondary{
+  background:transparent;color:var(--text);
+  padding:16px 36px;border-radius:100px;
+  border:1px solid var(--border);
+  font-size:16px;font-weight:500;text-decoration:none;
+  transition:all .3s;
+}
+.btn-secondary:hover{
+  border-color:var(--accent);color:var(--accent);
+  background:rgba(124,109,250,0.05);
+}
+
+/* MARQUEE */
+.marquee-wrap{
+  padding:32px 0;border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  overflow:hidden;background:rgba(12,12,20,0.5);
+  margin-top:80px;
+}
+.marquee-track{
+  display:flex;gap:48px;align-items:center;
+  animation:marquee 20s linear infinite;white-space:nowrap;
+}
+.marquee-track:hover{animation-play-state:paused;}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.marquee-item{
+  font-family:'Syne',sans-serif;font-size:13px;
+  font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);display:flex;align-items:center;gap:16px;
+  flex-shrink:0;
+}
+.marquee-item span{color:var(--accent);font-size:20px;}
+
+/* STATS */
+.stats{
+  padding:100px 48px;display:flex;
+  justify-content:center;gap:0;flex-wrap:wrap;
+  position:relative;z-index:2;
+}
+.stat-item{
+  text-align:center;padding:48px 64px;
+  border-right:1px solid var(--border);
+  opacity:0;transform:translateY(30px);
+  transition:all .6s ease;
+}
+.stat-item:last-child{border-right:none;}
+.stat-item.visible{opacity:1;transform:translateY(0);}
+.stat-num{
+  font-family:'Syne',sans-serif;font-size:56px;
+  font-weight:800;line-height:1;
+  background:linear-gradient(135deg,var(--text),var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.stat-label{color:var(--muted);font-size:14px;margin-top:8px;letter-spacing:.05em;}
+
+/* SERVICES */
+.section{padding:100px 48px;max-width:1200px;margin:0 auto;}
+.section-tag{
+  font-size:12px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--accent);font-weight:600;margin-bottom:16px;
+}
+.section-title{
+  font-family:'Syne',sans-serif;font-size:clamp(36px,4vw,56px);
+  font-weight:800;letter-spacing:-2px;line-height:1.1;
+  margin-bottom:20px;
+}
+.section-sub{color:var(--muted);font-size:17px;max-width:500px;line-height:1.7;margin-bottom:64px;}
+
+.services-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:2px;background:var(--border);
+  border:1px solid var(--border);border-radius:20px;overflow:hidden;
+}
+.service-card{
+  background:var(--bg2);padding:44px 40px;
+  transition:all .4s;position:relative;overflow:hidden;
+  opacity:0;transform:translateY(40px);
+  transition:opacity .6s ease, transform .6s ease, background .4s;
+}
+.service-card.visible{opacity:1;transform:translateY(0);}
+.service-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(124,109,250,0.05),transparent);
+  opacity:0;transition:opacity .4s;
+}
+.service-card:hover{background:var(--bg3);}
+.service-card:hover::before{opacity:1;}
+.service-icon{
+  width:52px;height:52px;border-radius:14px;
+  background:rgba(124,109,250,0.1);border:1px solid rgba(124,109,250,0.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;margin-bottom:24px;
+  transition:all .4s;
+}
+.service-card:hover .service-icon{
+  background:rgba(124,109,250,0.2);
+  box-shadow:0 0 24px rgba(124,109,250,0.2);
+  transform:scale(1.1);
+}
+.service-card h3{
+  font-family:'Syne',sans-serif;font-size:20px;
+  font-weight:700;margin-bottom:12px;letter-spacing:-.3px;
+}
+.service-card p{color:var(--muted);font-size:15px;line-height:1.7;}
+.service-tag{
+  display:inline-block;margin-top:20px;
+  font-size:12px;color:var(--accent);
+  background:rgba(124,109,250,0.1);
+  padding:4px 12px;border-radius:100px;font-weight:500;
+}
+
+/* PRICING */
+.pricing-section{padding:100px 48px;background:var(--bg2);}
+.pricing-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;max-width:1000px;margin:0 auto;
+}
+.pricing-card{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:24px;padding:40px 36px;
+  transition:all .4s;position:relative;overflow:hidden;
+  opacity:0;transform:translateY(40px);
+}
+.pricing-card.visible{opacity:1;transform:translateY(0);}
+.pricing-card.featured{
+  border-color:var(--accent);
+  background:linear-gradient(135deg,rgba(124,109,250,0.08),var(--bg3));
+}
+.pricing-card.featured::before{
+  content:'Most Popular';
+  position:absolute;top:20px;right:20px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-size:11px;font-weight:700;
+  padding:4px 12px;border-radius:100px;letter-spacing:.05em;
+}
+.pricing-card:hover{
+  transform:translateY(-8px);
+  box-shadow:0 24px 60px rgba(0,0,0,0.4);
+}
+.pricing-card.featured:hover{
+  box-shadow:0 24px 60px rgba(124,109,250,0.2);
+}
+.plan-name{
+  font-size:13px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;margin-bottom:16px;
+}
+.plan-price{
+  font-family:'Syne',sans-serif;font-size:52px;
+  font-weight:800;letter-spacing:-2px;line-height:1;
+  margin-bottom:4px;
+}
+.plan-price sup{font-size:24px;font-weight:400;vertical-align:top;margin-top:12px;display:inline-block;}
+.plan-period{color:var(--muted);font-size:14px;margin-bottom:32px;}
+.plan-divider{height:1px;background:var(--border);margin-bottom:28px;}
+.plan-feature{
+  display:flex;align-items:flex-start;gap:12px;
+  margin-bottom:14px;font-size:14px;color:var(--muted);
+}
+.plan-feature .check{color:var(--accent);font-size:16px;flex-shrink:0;margin-top:1px;}
+.plan-feature span{line-height:1.5;}
+.plan-btn{
+  display:block;text-align:center;margin-top:32px;
+  padding:14px;border-radius:100px;font-size:15px;font-weight:600;
+  text-decoration:none;transition:all .3s;
+}
+.plan-btn-outline{
+  border:1px solid var(--border);color:var(--text);
+}
+.plan-btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.plan-btn-fill{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;box-shadow:0 0 30px rgba(124,109,250,0.3);
+}
+.plan-btn-fill:hover{box-shadow:0 0 50px rgba(124,109,250,0.5);}
+
+/* PROCESS */
+.process-section{padding:100px 48px;max-width:1200px;margin:0 auto;}
+.process-steps{display:flex;flex-direction:column;gap:0;}
+.process-step{
+  display:grid;grid-template-columns:80px 1fr;gap:32px;
+  padding:40px 0;border-bottom:1px solid var(--border);
+  opacity:0;transform:translateX(-30px);
+  transition:all .6s ease;
+}
+.process-step.visible{opacity:1;transform:translateX(0);}
+.process-step:last-child{border-bottom:none;}
+.step-num{
+  font-family:'Syne',sans-serif;font-size:48px;
+  font-weight:800;color:rgba(124,109,250,0.15);
+  line-height:1;padding-top:4px;
+}
+.step-content h3{
+  font-family:'Syne',sans-serif;font-size:22px;
+  font-weight:700;margin-bottom:10px;letter-spacing:-.3px;
+}
+.step-content p{color:var(--muted);font-size:15px;line-height:1.7;}
+.step-badge{
+  display:inline-block;margin-top:14px;
+  font-size:12px;padding:4px 14px;border-radius:100px;
+  background:rgba(56,189,248,0.1);color:var(--accent3);font-weight:500;
+}
+
+/* TESTIMONIAL */
+.testimonial-section{
+  padding:100px 48px;text-align:center;
+  background:radial-gradient(ellipse at center,rgba(124,109,250,0.06) 0%,transparent 70%);
+}
+.testimonial-card{
+  max-width:700px;margin:0 auto;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:28px;padding:52px 48px;
+  backdrop-filter:blur(20px);
+}
+.quote-mark{
+  font-size:80px;line-height:1;color:var(--accent);
+  font-family:'Syne',sans-serif;opacity:.3;
+  margin-bottom:-20px;display:block;
+}
+.testimonial-text{
+  font-size:20px;line-height:1.7;font-weight:300;
+  font-style:italic;margin-bottom:32px;
+}
+.testimonial-author{display:flex;align-items:center;gap:14px;justify-content:center;}
+.author-avatar{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:16px;
+}
+.author-info{text-align:left;}
+.author-name{font-weight:600;font-size:15px;}
+.author-role{color:var(--muted);font-size:13px;}
+
+/* CTA */
+.cta-section{
+  padding:120px 48px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.cta-section::before{
+  content:'';position:absolute;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,109,250,0.12),transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.cta-section h2{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(40px,5vw,72px);
+  font-weight:800;letter-spacing:-2px;line-height:1.05;
+  margin-bottom:24px;
+}
+.cta-section p{color:var(--muted);font-size:18px;margin-bottom:48px;}
+
+/* FOOTER */
+footer{
+  padding:40px 48px;border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:16px;
+}
+.footer-left{color:var(--muted);font-size:14px;}
+.footer-links{display:flex;gap:28px;}
+.footer-links a{color:var(--muted);font-size:14px;text-decoration:none;transition:color .3s;}
+.footer-links a:hover{color:var(--accent);}
+
+/* ANIMATIONS */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(30px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:2px;}
+
+/* MOBILE */
+@media(max-width:768px){
+  nav{padding:16px 20px;}
+  .nav-links{display:none;}
+  .stats{padding:60px 20px;}
+  .stat-item{padding:32px 28px;border-right:none;border-bottom:1px solid var(--border);}
+  .section,.process-section{padding:60px 20px;}
+  .pricing-section{padding:60px 20px;}
+  .cta-section{padding:80px 20px;}
+  footer{padding:32px 20px;flex-direction:column;text-align:center;}
+}
+
+/* HOVER GLOW ON CARDS */
+.glow-on-hover{position:relative;}
+.glow-on-hover::after{
+  content:'';position:absolute;inset:-1px;border-radius:inherit;
+  background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));
+  opacity:0;z-index:-1;transition:opacity .4s;filter:blur(12px);
+}
+.glow-on-hover:hover::after{opacity:.3;}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="logo">Luma<span>Vex</span></div>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#process">Process</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#contact">Contact</a>
+    <a href="#contact" class="nav-cta">Book a Call →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    AI-Powered Visual Production Studio
+  </div>
+  <h1>
+    <span class="line1">Visuals That Make</span>
+    <span class="grad">Brands Unforgettable</span>
+  </h1>
+  <p>We produce 30+ branded visual assets every month for DTC brands and content creators — delivered in 72 hours, powered by AI, built to convert.</p>
+  <div class="hero-btns">
+    <a href="#pricing" class="btn-primary">See Packages ↗</a>
+    <a href="#process" class="btn-secondary">How It Works</a>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marquee">
+    <div class="marquee-item"><span>✦</span>E-Commerce Brands</div>
+    <div class="marquee-item"><span>✦</span>Content Creators</div>
+    <div class="marquee-item"><span>✦</span>Social Media Visuals</div>
+    <div class="marquee-item"><span>✦</span>Product Photography</div>
+    <div class="marquee-item"><span>✦</span>Brand Identity</div>
+    <div class="marquee-item"><span>✦</span>Motion Graphics</div>
+    <div class="marquee-item"><span>✦</span>Ad Creatives</div>
+    <div class="marquee-item"><span>✦</span>YouTube Thumbnails</div>
+    <div class="marquee-item"><span>✦</span>E-Commerce Brands</div>
+    <div class="marquee-item"><span>✦</span>Content Creators</div>
+    <div class="marquee-item"><span>✦</span>Social Media Visuals</div>
+    <div class="marquee-item"><span>✦</span>Product Photography</div>
+    <div class="marquee-item"><span>✦</span>Brand Identity</div>
+    <div class="marquee-item"><span>✦</span>Motion Graphics</div>
+    <div class="marquee-item"><span>✦</span>Ad Creatives</div>
+    <div class="marquee-item"><span>✦</span>YouTube Thumbnails</div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats" id="stats">
+  <div class="stat-item">
+    <div class="stat-num" data-target="500">0</div>
+    <div class="stat-label">Assets Delivered</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="30">0</div>
+    <div class="stat-label">Brand Clients</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="72">0</div>
+    <div class="stat-label">Hour Delivery</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="98">0</div>
+    <div class="stat-label">Client Retention %</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<div class="section" id="services">
+  <div class="section-tag">What We Do</div>
+  <h2 class="section-title">One Studio.<br/>Every Visual Need.</h2>
+  <p class="section-sub">From static brand assets to animated content — we handle it all on a predictable monthly subscription.</p>
+  <div class="services-grid">
+    <div class="service-card glow-on-hover">
+      <div class="service-icon">🎨</div>
+      <h3>Brand Visuals</h3>
+      <p>Scroll-stopping static assets for Instagram, LinkedIn, Pinterest — all consistent with your brand identity.</p>
+      <span class="service-tag">15–30 assets/mo</span>
+    </div>
+    <div class="service-card glow-on-hover">
+      <div class="service-icon">🎬</div>
+      <h3>Motion Content</h3>
+      <p>Animated loops, reels, and product videos that outperform static content by 3x in engagement.</p>
+      <span class="service-tag">4–8 videos/mo</span>
+    </div>
+    <div class="service-card glow-on-hover">
+      <div class="service-icon">🛍️</div>
+      <h3>Product Photography</h3>
+      <p>AI-generated product shots with lifestyle backgrounds — no studio, no models, no waiting.</p>
+      <span class="service-tag">E-commerce ready</span>
+    </div>
+    <div class="service-card glow-on-hover">
+      <div class="service-icon">📢</div>
+      <h3>Ad Creatives</h3>
+      <p>High-converting paid ad visuals for Meta, TikTok, and Google — multiple variants per campaign.</p>
+      <span class="service-tag">Split-test ready</span>
+    </div>
+    <div class="service-card glow-on-hover">
+      <div class="service-icon">🎯</div>
+      <h3>Creator Thumbnails</h3>
+      <p>YouTube thumbnails and podcast covers that get the click — designed around your content strategy.</p>
+      <span class="service-tag">Platform optimized</span>
+    </div>
+    <div class="service-card glow-on-hover">
+      <div class="service-icon">📊</div>
+      <h3>Monthly Brand Report</h3>
+      <p>Visual performance audit + 3 strategic recommendations delivered every month.</p>
+      <span class="service-tag">Data-driven</span>
+    </div>
+  </div>
+</div>
+
+<!-- PROCESS -->
+<div class="process-section" id="process">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-tag">How It Works</div>
+    <h2 class="section-title">From Brief to<br/>Delivered in 72hrs</h2>
+    <p class="section-sub" style="margin-bottom:56px;">A streamlined production system built for speed without sacrificing quality.</p>
+    <div class="process-steps">
+      <div class="process-step">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h3>You Fill the Brief</h3>
+          <p>A simple intake form takes 5 minutes. Tell us your goals, reference styles, upcoming campaigns. We handle everything after that.</p>
+          <span class="step-badge">⚡ 5 min setup</span>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h3>We Generate & Refine</h3>
+          <p>Our AI production system creates assets tuned to your brand kit. Every output is reviewed and refined before it reaches you.</p>
+          <span class="step-badge">🎨 Brand-consistent</span>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h3>You Review in Your Portal</h3>
+          <p>Assets land in your private client portal. Approve, request changes, or download — all in one place. Unlimited revisions on Growth and above.</p>
+          <span class="step-badge">✅ Easy approval</span>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <h3>Publish & Convert</h3>
+          <p>Post-ready files in every format. We optimize for each platform so you just upload and go.</p>
+          <span class="step-badge">🚀 Ready to publish</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div class="pricing-section" id="pricing">
+  <div style="max-width:1200px;margin:0 auto;text-align:center;">
+    <div class="section-tag" style="display:inline-block;margin-bottom:16px;">Pricing</div>
+    <h2 class="section-title">Transparent. Predictable.<br/>No Surprises.</h2>
+    <p class="section-sub" style="margin:0 auto 56px;text-align:center;">All plans include your brand kit, client portal, and dedicated production queue.</p>
+    <div class="pricing-grid">
+      <div class="pricing-card glow-on-hover">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price"><sup>$</sup>1,500</div>
+        <div class="plan-period">per month · 3 month minimum</div>
+        <div class="plan-divider"></div>
+        <div class="plan-feature"><span class="check">✦</span><span>15 branded static visuals</span></div>
+        <div class="plan-feature"><span class="check">✦</span><span>All social formats included</span></div>
+        <div class="plan-feature"><span class="check">✦</span><span>72-hour turnaround</span></div>
+        <div class="plan-feature"><span class="check">✦</span><span>Client portal access</span></div>
+        <div class="plan-feature"><span class="check">✦</span><span>2 revision rounds</span></div>
+        <a href="#contact" class="plan-btn plan-btn-outline">Get Started</a>
+      </div>
+      <div class="pricing-card featured glow-on-hover">
+        <div class="plan-name">Growth</div>
+        <div class="plan-price"><sup>$</sup>2,800</div>
+        <div class="plan-period">per month · 3 month minimum</div>
+        <div class="plan-divider"></div>
+        <div class="plan-feature"><span class="check">✦</span><span>30 branded static visuals</span></div>
+        <div class="plan-feature"><span class="check">✦</span><span>4 animated assets/month</span></div>
+        <div class="plan-feature"><span class="check">✦</span><span>48-hour turnaround</span></div>
+        <div class="plan-feature"><span class="check">✦</span><span>Brand kit management</span></div>
+        <div class="plan-feature"><span class="check">✦</span><span>Monthly brand report</span></div>
+        <div class="plan-feature"><span class="check">✦</span><span>Unlimited revisions</span></div>
+        <a href="#contact" class="plan-btn plan-btn-fill">Get Started</a>
+      </div>
+      <div class="pricing-card glow-on-hover">
+        <div class="plan-name">Studio Partner</div>
+        <div class="plan-price"><sup>$</sup>6,000</div>
+        <div class="plan-period">per month · custom terms</div>
+        <div class="plan-divider"></div>
+        <div class="plan-feature"><span class="check">✦</span><span>Unlimited asset requests</span></div>
+        <div class="plan-feature"><span class="check">✦</span><span>Custom AI model fine-tuning</span></div>
+        <div class="plan-feature"><span class="check">✦</span><span>24-hour turnaround</span></div>
+        <div class="plan-feature"><span class="check">✦</span><span>Dedicated Slack channel</span></div>
+        <div class="plan-feature"><span class="check">✦</span><span>Weekly video review</span></div>
+        <div class="plan-feature"><span class="check">✦</span><span>White-label available</span></div>
+        <a href="#contact" class="plan-btn plan-btn-outline">Book a Call</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIAL -->
+<div class="testimonial-section">
+  <div class="section-tag" style="display:inline-block;margin-bottom:16px;">What Clients Say</div>
+  <h2 class="section-title" style="margin-bottom:48px;">Results Speak<br/>Louder</h2>
+  <div class="testimonial-card">
+    <span class="quote-mark">"</span>
+    <p class="testimonial-text">LumaVex completely replaced our in-house design workflow. We get better content, faster, for a fraction of what we were paying a freelance team. Our Instagram engagement went up 240% in 60 days.</p>
+    <div class="testimonial-author">
+      <div class="author-avatar">SR</div>
+      <div class="author-info">
+        <div class="author-name">Sara R.</div>
+        <div class="author-role">Founder, DTC Skincare Brand</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-section" id="contact">
+  <h2>Ready to Build a<br/><span style="background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Visual Brand That Converts?</span></h2>
+  <p>Book a free 20-minute call. We'll show you exactly what we'd build for your brand.</p>
+  <a href="mailto:hello@lumavex.studio" class="btn-primary" style="display:inline-flex;font-size:18px;padding:20px 48px;">Book Free Call ↗</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">© 2025 LumaVex Studio. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#services">Services</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx+'px';cursor.style.top=my+'px';
+});
+function animRing(){
+  rx+=(mx-rx)*.12;ry+=(my-ry)*.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a,button,.service-card,.pricing-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    cursor.style.width='20px';cursor.style.height='20px';
+    ring.style.width='56px';ring.style.height='56px';
+    ring.style.borderColor='rgba(124,109,250,0.8)';
+  });
+  el.addEventListener('mouseleave',()=>{
+    cursor.style.width='12px';cursor.style.height='12px';
+    ring.style.width='36px';ring.style.height='36px';
+    ring.style.borderColor='rgba(124,109,250,0.5)';
+  });
+});
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>50);
+});
+
+// COUNTER ANIMATION
+function animCount(el,target){
+  let start=0;const dur=2000;const step=16;
+  const inc=target/(dur/step);
+  const timer=setInterval(()=>{
+    start+=inc;
+    if(start>=target){start=target;clearInterval(timer);}
+    el.textContent=Math.floor(start)+(target===98?'%':target===72?'hr':'+');
+  },step);
+}
+
+// INTERSECTION OBSERVER
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      const num=e.target.querySelector('[data-target]');
+      if(num&&!num.dataset.done){
+        num.dataset.done='1';
+        animCount(num,parseInt(num.dataset.target));
+      }
+    }
+  });
+},{threshold:0.15});
+
+document.querySelectorAll('.stat-item,.service-card,.pricing-card,.process-step').forEach(el=>io.observe(el));
+
+// STAGGER SERVICE CARDS
+document.querySelectorAll('.service-card').forEach((c,i)=>{
+  c.style.transitionDelay=(i*0.08)+'s';
+});
+document.querySelectorAll('.pricing-card').forEach((c,i)=>{
+  c.style.transitionDelay=(i*0.12)+'s';
+});
+document.querySelectorAll('.process-step').forEach((c,i)=>{
+  c.style.transitionDelay=(i*0.1)+'s';
+});
+</script>
+</body>
+</html>
